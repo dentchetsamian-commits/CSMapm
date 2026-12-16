@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ระบบนัดหมายทางทันตกรรม โรงพยาบาลเจ็ดเสมียน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* รีเซ็ตค่าพื้นฐานและป้องกัน Scrollbar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh; /* รองรับมือถือ ป้องกัน Address bar บัง */
+            overflow: hidden;
+            background-color: #f4f7f9;
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* คอนเทนเนอร์หลักของ iFrame */
+        .iframe-wrapper {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* แสดงผล iFrame เต็มจอพอดีขอบบน-ล่าง (top: 0) เพื่อไม่ให้เมนูด้านบนถูกตัด */
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            border: none;
+            display: block;
+        }
+
+        /* หน้าจอ Loading Screen */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #e6f4f1 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
+        }
+
+        #loading-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* อนิเมชันตัวหมุน (Spinner) */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #d1e8e4;
+            border-top: 4px solid #0d9488;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        .loading-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f766e;
+            margin-bottom: 6px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .loading-subtitle {
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: #527974;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- หน้าจอ Loading ระหว่างรอเว็บแอปโหลด -->
+    <div id="loading-screen">
+        <div class="spinner"></div>
+        <div class="loading-title">ระบบนัดหมายทางทันตกรรม โรงพยาบาลเจ็ดเสมียน</div>
+        <div class="loading-subtitle">กำลังโหลดข้อมูล กรุณารอสักครู่...</div>
+    </div>
+
+    <!-- พื้นที่แสดงผล Google Apps Script -->
+    <div class="iframe-wrapper">
+        <iframe 
+            id="gas-frame"
+            src="https://script.google.com/macros/s/AKfycbzXY9EEuiWrQcZwglRMC6adtyud5Ck6vG15uc6oF3rTcVqGSyC8RZDY17YH5f5yl_qR/exec"
+            allow="fullscreen; geolocation; camera; microphone"
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('gas-frame');
+        const loadingScreen = document.getElementById('loading-screen');
+
+        function hideLoader() {
+            loadingScreen.classList.add('fade-out');
+        }
+
+        // เฟดหน้าจอ Loading ออกเมื่อ iFrame โหลดเสร็จสมบูรณ์
+        iframe.addEventListener('load', () => {
+            setTimeout(hideLoader, 400);
+        });
+
+        // ระบบสำรอง: บังคับปิด Loading screen หากใช้เวลาโหลดนานเกิน 6 วินาที
+        setTimeout(hideLoader, 6000);
+    </script>
+
+</body>
+</html>
